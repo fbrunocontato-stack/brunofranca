@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BFTEAM · Desafio 90 dias</title>
+<meta name="claude:search" content="Aplicativo do Desafio BFTEAM de 90 dias, instalável no celular. Mostra o treino do dia por público, nível e local, com cronômetro de descanso, registro de cargas e medidas e marcador dos 90 dias. Os dados ficam salvos no próprio aparelho.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BFTEAM">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#000000;--surface:#111111;--ink:#FFFFFF;--muted:#B8B8B8;--line:#2B2B2B;
+  --brand:#E50914;--brand-ink:#FFFFFF;--accent:#E50914;--accent-ink:#FFFFFF;
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree","Segoe UI",Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0}
+h1{font-weight:800;font-size:clamp(2.4rem,7vw,4.4rem);letter-spacing:-.02em;max-width:14ch}
+h2{font-weight:800;font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.01em;margin-bottom:28px}
+h2::after{content:"";display:block;width:56px;height:5px;background:var(--brand);margin-top:12px}
+h3{font-weight:500;font-size:1.35rem}
+p{margin:0 0 1em;max-width:62ch}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn{display:inline-block;padding:14px 24px;border-radius:10px;font:600 1rem var(--body);text-decoration:none;background:var(--brand);color:var(--brand-ink);border:2px solid var(--brand)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.full{display:block;text-align:center}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{height:64px;width:auto;display:block}
+.hero{display:grid;gap:40px;padding:36px 0 72px;align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr}}
+.hero p.lead{font-size:1.2rem;color:var(--muted);margin:22px 0 28px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+section{padding:56px 0}
+.steps{display:grid;gap:18px;counter-reset:s;padding:0;list-style:none;margin:0}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:14px}
+.steps li::before{content:counter(s);font:800 2rem var(--head);color:var(--brand)}
+.steps p{margin:6px 0 0;color:var(--muted)}
+.plans{display:grid;gap:20px}
+@media(min-width:860px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;display:flex;flex-direction:column}
+.plan.best{background:var(--brand);border:2px solid var(--brand);color:#fff}
+.plan.best ul,.plan.best .price small{color:#fff}
+.plan.best .btn{background:#fff;color:#000;border-color:#fff}
+.plan.best .tag{background:#000;color:#fff}
+.plan.best a:focus-visible,.final a:focus-visible{outline-color:#fff}
+.plan .tag{align-self:flex-start;background:var(--accent);color:var(--accent-ink);font:600 .85rem var(--body);padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.price{font:800 2.4rem var(--head);margin:10px 0 4px}
+.price small{font:400 1rem var(--body);color:var(--muted)}
+.plan ul{padding-left:1.1em;margin:14px 0 24px;color:var(--muted);flex:1}
+.plan li{margin-bottom:6px}
+.promo{display:grid;gap:28px;background:linear-gradient(135deg,#2a0003 0%,#000 60%);border:2px solid var(--brand);border-radius:18px;padding:28px}
+@media(min-width:860px){.promo{grid-template-columns:1.2fr .8fr;padding:40px;align-items:center}}
+.promo h2{margin-bottom:12px}
+.promo h3{color:var(--brand);font:800 clamp(2rem,5vw,3rem) var(--head);margin:0 0 16px}
+.promo .big{font:800 1.3rem/1.3 var(--head)}
+.promo .tagline{color:var(--muted);font-size:.95rem;margin:0}
+.pricebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.pricebox .main{font:800 2.8rem/1 var(--head)}
+.pricebox .card{color:var(--brand);font:800 1.4rem var(--head);margin-top:16px}
+.pricebox small{display:block;color:var(--muted);font-size:.9rem}
+.vagas{display:inline-block;border:1px solid var(--ink);border-radius:99px;padding:2px 12px;font:600 .9rem var(--body);margin:18px 0 14px}
+.pricebox .btn{margin-top:10px}
+.incl{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+@media(min-width:760px){.incl{grid-template-columns:1fr 1fr}}
+.incl li{position:relative;padding:14px 16px 14px 46px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.incl li::before{content:"✓";position:absolute;left:16px;top:14px;color:var(--brand);font-weight:800}
+.art{margin:0;width:100%;max-width:480px;justify-self:center;border:2px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:8px 8px 0 var(--brand);background:#0d0d0d}
+.art svg{display:block;width:100%;height:auto}
+.reg p,.reg li{color:var(--muted);font-size:.95rem}
+.reg h4{margin:18px 0 6px;font:600 1rem var(--body)}
+.reg ul{margin:0 0 .6em;padding-left:1.2em}
+.note{margin-top:20px;color:var(--muted);font-size:.95rem}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font:600 1.1rem var(--body)}
+details p{margin:10px 0 0;color:var(--muted)}
+.final{text-align:center;padding:64px 20px;background:var(--brand);color:#fff;border-radius:18px;margin-bottom:56px}
+.final .btn{background:#fff;color:#000;border-color:#fff}
+.final .btn.alt{background:transparent;color:#fff}
+.final h2::after{margin-inline:auto;background:#fff}
+.final h2{margin-inline:auto}
+.final .cta-row{justify-content:center}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
+
+.brand-t{font:800 1.4rem var(--head);letter-spacing:.04em}
+.brand-t b{color:var(--brand)}
+.lead{font-size:1.15rem;color:var(--muted);margin:18px 0 0}
+.ctrl{display:grid;gap:16px;margin:28px 0 8px}
+.ctrl fieldset{border:0;padding:0;margin:0}
+.ctrl legend{font:600 .9rem var(--body);color:var(--muted);margin-bottom:8px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:600 1rem var(--body);padding:10px 18px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.sum{display:grid;gap:12px;margin:24px 0}
+@media(min-width:760px){.sum{grid-template-columns:repeat(3,1fr)}}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sum small{display:block;color:var(--muted);font-size:.85rem}
+.sum strong{font:800 1.15rem var(--head)}
+.tw{overflow-x:auto;margin-bottom:12px}
+.ph{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}
+.ph th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+.ph td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.days{display:grid;gap:16px}
+@media(min-width:760px){.days{grid-template-columns:repeat(2,1fr)}}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.day h3{font-size:1.15rem;margin-bottom:10px}
+.day ol{margin:0;padding-left:1.3em}
+.day li{margin-bottom:5px}
+.track{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:14px}
+.track button{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 .8rem var(--body);cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.box{border-left:4px solid var(--brand);background:var(--surface);padding:14px 18px;border-radius:0 10px 10px 0;color:var(--muted);margin:0}
+.int{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--brand);color:#fff;font:600 .75rem var(--body)}
+.leg dl{margin:0 0 12px}
+.leg dt{font:600 1rem var(--body)}
+.leg dd{margin:2px 0 0;color:var(--muted)}
+.alo{color:var(--muted);font-size:.85rem}
+
+[hidden]{display:none!important}
+body{padding-bottom:90px}
+.app{max-width:640px}
+.app section{padding:6px 0}
+.app h2{font-size:1.35rem;margin:22px 0 10px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+.tabs button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);font:600 .9rem var(--body);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.ex{padding:12px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border:0}
+.ld{display:flex;gap:8px;margin-top:8px}
+.fm{display:grid;gap:10px}
+.fm label{font:600 .85rem var(--body);color:var(--muted)}
+.ld input,.fm input,.fm select,.fm textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:400 1rem var(--body);width:100%}
+.sm{color:var(--muted);font-size:.9rem}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:30;display:none;align-items:center;gap:12px;background:var(--brand);color:#fff;border-radius:14px;padding:10px 16px}
+.timer strong{font:800 1.6rem var(--head)}
+.timer span{flex:1}
+.timer button{background:#fff;color:#000;border:0;border-radius:8px;padding:8px 14px;font:600 1rem var(--body);cursor:pointer}
+.timer.done{background:#fff;color:#000}
+.timer.done button{background:#000;color:#fff}
+.track button.rest{border-style:dashed}
+.track button.now{outline:2px solid var(--ink)}
+.mt{width:100%;border-collapse:collapse;font-size:.9rem}
+.mt td,.mt th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap app">
+  <header class="top"><span class="brand-t"><b>BF</b>TEAM</span><span id="hd" class="sm"></span></header>
+  <main>
+    <section id="t-hoje"></section>
+    <section id="t-prog" hidden></section>
+    <section id="t-aj" hidden></section>
+  </main>
+</div>
+<div id="timer" class="timer"><strong id="tm">0:00</strong><span>Descanso</span><button id="tstop">Parar</button></div>
+<nav class="tabs" aria-label="Menu"><button data-t="hoje" aria-selected="true">Hoje</button><button data-t="prog" aria-selected="false">Progresso</button><button data-t="aj" aria-selected="false">Ajustes</button></nav>
+<script>
+const G={
+quad:"Agachamento livre|Agachamento com mochila;Leg press 45°|Agachamento búlgaro;Cadeira extensora|Agachamento isométrico na parede;Afundo com halteres|Afundo alternado;Step-up no banco|Step-up em degrau",
+post:"Stiff com barra|Stiff unilateral com mochila;Mesa flexora|Flexão de perna deitada com toalha;Levantamento terra romeno|Good morning com mochila;Cadeira flexora|Ponte com apoio de um pé",
+gluteo:"Elevação pélvica|Ponte de glúteo;Abdução na máquina|Abdução deitada de lado!;Coice no cabo|Coice em quatro apoios!;Agachamento sumô|Agachamento sumô com pausa;Passada longa|Passada longa",
+peito:"Supino reto|Flexão de braço;Supino inclinado com halteres|Flexão com pés elevados;Crucifixo na máquina|Flexão com pegada aberta;Crossover no cabo|Flexão diamante",
+costas:"Puxada frontal|Remada curvada com mochila;Remada baixa|Remada unilateral com mochila;Remada curvada com barra|Superman com pausa;Puxada neutra|Remada com elástico;Pullover na polia|Pullover com mochila no chão!",
+ombro:"Desenvolvimento com halteres|Pike push-up;Elevação lateral|Elevação lateral com garrafas;Elevação frontal|Elevação frontal com garrafas;Crucifixo inverso|Crucifixo inverso com garrafas",
+biceps:"Rosca direta|Rosca com mochila;Rosca martelo|Rosca martelo com garrafas;Rosca scott|Rosca concentrada",
+triceps:"Tríceps na corda|Mergulho na cadeira;Tríceps testa|Tríceps francês com mochila;Tríceps no banco|Flexão fechada",
+core:"Prancha|Prancha;Elevação de pernas|Elevação de pernas;Abdominal na polia|Abdominal crunch;Prancha lateral|Prancha lateral",
+pant:"Panturrilha em pé|Panturrilha em pé no degrau;Panturrilha sentada|Panturrilha unilateral"};
+const T={
+ini:{d:"3 dias por semana (ex.: seg, qua, sex)",
+m:["Treino A · Corpo inteiro:quad1,peito1,costas1,ombro1,triceps1,core1","Treino B · Corpo inteiro:post1,costas2,peito1,biceps1,core1","Treino C · Corpo inteiro:quad1,peito1,costas1,ombro2,core1"],
+f:["Treino A · Corpo inteiro:gluteo2,quad1,costas1,ombro1,core1","Treino B · Corpo inteiro:post1,gluteo1,peito1,costas1,ombro1,core1","Treino C · Corpo inteiro:quad1,gluteo2,ombro1,triceps1,core1"]},
+int:{d:"4 dias por semana (ex.: seg, ter, qui, sex)",
+m:["Treino A · Peito e costas:peito3,costas2,triceps1","Treino B · Inferiores:quad2,post2,pant1,core1","Treino C · Ombros e costas:ombro3,costas2,biceps1","Treino D · Peito, ombros e braços:peito2,ombro2,triceps1,biceps1"],
+f:["Treino A · Glúteo e posterior:gluteo3,post2,core1","Treino B · Ombros e costas:ombro2,costas2,biceps1,triceps1","Treino C · Quadríceps e glúteo:quad2,gluteo3,pant1","Treino D · Ombros e abdômen:ombro2,peito1,costas1,core3"]},
+ava:{d:"5 dias por semana (seg a sex)",
+m:["Treino A · Peito e tríceps:peito3,ombro1,triceps2","Treino B · Costas e bíceps:costas4,biceps2","Treino C · Pernas:quad3,post2,pant1","Treino D · Ombros e core:ombro3,peito1,core2","Treino E · Costas e peito:costas2,peito2,biceps1,triceps1"],
+f:["Treino A · Glúteo e posterior:gluteo3,post2,pant1","Treino B · Ombros e costas:ombro3,costas2,biceps1","Treino C · Quadríceps, glúteo e core:quad2,gluteo2,pant1,core1","Treino D · Ombros, peito e abdômen:ombro2,peito1,triceps1,core2","Treino E · Glúteo e abdômen:gluteo3,post1,core2"]}};
+const P={
+ini:[["2 séries de 12 a 15","60 s","RIR 4"],["3 séries de 10 a 12","60 a 75 s","RIR 3"],["3 séries de 8 a 12","75 s","RIR 2 a 3"],["2 séries de 12, carga leve","60 s","RIR 5"]],
+int:[["3 séries de 12 a 15","60 s","RIR 3"],["3 a 4 séries de 10 a 12","75 s","RIR 2 a 3"],["4 séries de 8 a 10","90 s","RIR 1 a 2"],["3 séries de 10, carga leve","60 s","RIR 4"]],
+ava:[["4 séries de 10 a 12","60 a 75 s","RIR 2 a 3"],["4 séries de 8 a 10","90 s","RIR 2"],["4 a 5 séries de 6 a 8","90 a 120 s","RIR 1 a 2"],["3 séries de 10, carga leve","60 s","RIR 4"]]};
+const PH=[["Fase 1 · Adaptação","Dias 1 a 28 (semanas 1 a 4)"],["Fase 2 · Progressão","Dias 29 a 56 (semanas 5 a 8)"],["Fase 3 · Intensificação","Dias 57 a 84 (semanas 9 a 12)"],["Semana final · Avaliação","Dias 85 a 90"]];
+const C={ini:"Caminhada ou bicicleta leve, 2 vezes por semana, de 20 a 30 minutos.",int:"Cardio moderado, 2 a 3 vezes por semana, de 25 a 35 minutos.",ava:"2 sessões de intervalado (15 a 20 minutos) e 1 de cardio leve (30 a 40 minutos) por semana."};
+const NM={ini:"Iniciante",int:"Intermediário",ava:"Avançado"};
+const s={g:"f",n:"ini",l:"ac",d:"n"};
+function pick(k,i,home){const a=G[k].split(";"),p=a[i%a.length].split("|");return {n:(home?p[1]:p[0]).replace(/!$/,""),iso:/!$/.test(p[1])}}
+function isoPick(k,i,home){const a=G[k].split(";").filter(x=>/!$/.test(x)),p=a[i%a.length].split("|");return {n:(home?p[1]:p[0]).replace(/!$/,""),iso:true}}
+function fstGroup(k,c){return s.n==="ava"&&c>=3&&((s.g==="f"&&k==="gluteo")||(s.g==="m"&&k==="costas"))}
+const GN={quad:"Quadríceps",post:"Posterior de coxa",gluteo:"Glúteos",peito:"Peito",costas:"Costas",ombro:"Ombros",biceps:"Bíceps",triceps:"Tríceps",core:"Abdômen",pant:"Panturrilha"};
+const ST={quad:"em pé, segure o pé atrás e leve o calcanhar em direção ao glúteo, com os joelhos juntos.",post:"sentado ou em pé, com uma perna estendida à frente, incline o tronco com a coluna reta até sentir a parte de trás da coxa.",gluteo:"deitado de costas, cruze o tornozelo sobre o joelho oposto (posição do número 4) e puxe a coxa em direção ao peito.",peito:"apoie o antebraço em uma parede ou batente, com o cotovelo na altura do ombro, e gire o tronco para o lado oposto.",costas:"segure um apoio firme à frente com uma das mãos (poste, barra ou espaldar), leve o quadril para trás e deixe o peito descer em direção ao chão, alongando o lado das costas que está trabalhando.",ombro:"leve um braço esticado à frente do corpo, cruzando o peito, e puxe com o outro braço.",biceps:"com o braço estendido à frente e a palma para cima, puxe os dedos para baixo com a outra mão.",triceps:"com o braço dobrado atrás da cabeça, puxe o cotovelo com a outra mão.",core:"deitado de bruços, apoie as mãos no chão e estenda os braços até onde for confortável (posição da cobra).",pant:"de frente para a parede, com a perna de trás estendida e o calcanhar no chão, incline o corpo para frente."};
+const BS={"Abdução na máquina":"em cócoras (agachamento profundo), com os pés um pouco mais afastados que os ombros, empurre os joelhos para fora com os cotovelos e mantenha o tronco ereto; apoie-se em algo firme se precisar.","Pullover na polia":"segure um apoio firme à frente com as duas mãos (poste, barra ou espaldar), com os braços estendidos, leve o quadril para trás e deixe o peito descer em direção ao chão.","Pullover com mochila no chão":"segure um apoio firme à frente com as duas mãos (poste, barra ou espaldar), com os braços estendidos, leve o quadril para trás e deixe o peito descer em direção ao chão."};
+const FOC={f:["gluteo","ombro"],m:["costas","ombro","peito"]};
+const ISO=["quad","post","ombro","core"];
+const D={"Pirâmide crescente":"Aumente a carga e reduza as repetições a cada série (ex.: 12, 10, 8, 6).","Drop-set":"Na última série, ao chegar perto da falha, reduza a carga em 20% a 30% e continue sem descansar, de 1 a 2 vezes.","Pico de contração (até 4 s)":"No ponto de maior contração do músculo, segure de 1 a 4 segundos antes de voltar, com controle.","Isometria":"Na última série, segure a posição de maior tensão por 10 a 20 segundos antes de finalizar.","FST-7":"Aplique só no último exercício do grupo muscular, depois dos exercícios básicos e multiarticulares, de preferência um exercício isolado em máquina ou cabo. Faça 7 séries de 8 a 12 repetições, com 30 a 45 segundos de descanso, carga moderada e movimento controlado. Alongue o músculo trabalhado em todos os intervalos. Em exercícios unilaterais, faça as 7 séries de um lado, com o alongamento do mesmo lado após cada série, e depois as 7 séries do outro lado. Em exercícios bilaterais, faça as 7 séries seguidas."};
+function tags(it){
+  const t=it.map(()=>null),L=s.n,gd=s.g;
+  if(L==="int"){
+    t[0]="Pirâmide crescente";
+    let k=-1;it.forEach((e,i)=>{if(FOC[gd].includes(e.g)&&e.g!=="core")k=i});
+    if(k<0)it.forEach((e,i)=>{if(e.g!=="core"&&e.g!=="pant")k=i});
+    if(k>0)t[k]="Drop-set";
+  }
+  if(L==="ava"){
+    const cnt={},last={};
+    it.forEach((e,i)=>{cnt[e.g]=(cnt[e.g]||0)+1;last[e.g]=i});
+    for(const g in last){
+      const fst=fstGroup(g,cnt[g]);
+      t[last[g]]=fst?"FST-7":(ISO.includes(g)?"Isometria":"Pico de contração (até 4 s)");
+    }
+  }
+  return t;
+}
+const DIA={b:["Dia bom","Faça o planejado e, se sobrar mais repetições do que o RIR da fase, suba a carga na série seguinte. Não acrescente séries além do plano."],n:["Dia normal","Mantenha o RIR da fase e ajuste a carga série a série para chegar nele."],r:["Dia difícil","Reduza a carga em 5% a 10% e mantenha as repetições, ou faça 1 série a menos por exercício. Termine cada série com 1 repetição a mais em reserva do que a tabela indica. Não pule o treino."]};
+
+const K="bfteam_app";
+let st={p:null,done:[],loads:{},med:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+const $=id=>document.getElementById(id);
+const WD={ini:[1,3,5],int:[1,2,4,5],ava:[1,2,3,4,5]};
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function setS(){if(st.p){s.g=st.p.g;s.n=st.p.n;s.l=st.p.l}}
+function info(){
+  if(!st.p)return null;
+  const q=st.p.start.split("-").map(Number),a=new Date(q[0],q[1]-1,q[2]),t=new Date();t.setHours(0,0,0,0);
+  return {n:Math.round((t-a)/864e5)+1,sw:a.getDay(),today:ymd(t),wd:t.getDay(),a:a};
+}
+function lastOf(name,today){let b=null;for(const k in st.loads){const q=k.split("|");if(q[1]===name&&q[0]<today&&(!b||q[0]>b.d))b={d:q[0],v:st.loads[k]}}return b}
+function buildDay(di){
+  const x=T[s.n][s.g][di].split(":"),it=[],home=s.l==="ca";
+  x[1].split(",").forEach(g=>{const m=g.match(/^([a-z]+)(\d)$/),k=m[1],c=+m[2],tmp=[];for(let i=0;i<c;i++)tmp.push(pick(k,di+i,home));if(fstGroup(k,c)&&!tmp.some(e=>e.iso))tmp[c-1]=isoPick(k,di,home);tmp.sort((a,b)=>a.iso-b.iso);tmp.forEach(e=>it.push({g:k,n:e.n}))});
+  return {name:x[0],it:it,tg:tags(it)};
+}
+function fstNote(e){return BS[e.n]?"Bilateral: faça as 7 séries seguidas, alongando por 30 s logo após cada série. Alongamento: "+BS[e.n]:"Unilateral: faça as 7 séries de um lado, alongando esse lado por 30 s logo após cada série, e depois repita as 7 séries do outro lado. Alongamento: "+ST[e.g]}
+function diaTxt(){
+  return (s.n==="ini"&&s.d==="r"?"Reduza a carga em 5% a 10%, mantendo todas as séries e repetições. Termine cada série com 1 repetição a mais em reserva do que a tabela indica. Não pule o treino.":DIA[s.d][1])
+  +(s.n==="ava"&&s.d==="b"?" No avançado, em dia bom, leve até a falha (RIR 0) a última série de cada um dos 3 primeiros exercícios do treino. "+(s.g==="f"?"Nos treinos A e E, o 3º exercício é o do FST-7, então a falha vale só para os 2 primeiros. ":"")+"Nos demais exercícios, siga o RIR da fase.":"");
+}
+function toggleDay(n){const i=st.done.indexOf(n);if(i<0)st.done.push(n);else st.done.splice(i,1);save()}
+
+let tEnd=0,tInt=null;
+function beep(){try{if(navigator.vibrate)navigator.vibrate([300,150,300]);const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},400)}catch(e){}}
+function tick(){const r=Math.max(0,Math.ceil((tEnd-Date.now())/1000));$("tm").textContent=Math.floor(r/60)+":"+pad(r%60);if(r===0){clearInterval(tInt);tInt=null;$("timer").classList.add("done");beep()}}
+function startT(sec){tEnd=Date.now()+sec*1000;$("timer").style.display="flex";$("timer").classList.remove("done");clearInterval(tInt);tInt=setInterval(tick,250);tick()}
+function stopT(){clearInterval(tInt);tInt=null;$("timer").style.display="none"}
+
+function renderHoje(){
+  const el=$("t-hoje"),I=info();setS();
+  if(!I){$("hd").textContent="";el.innerHTML='<div class="card"><h2 style="margin-top:0">Bem-vindo ao desafio</h2><p>Escolha seu perfil na aba Ajustes para ver o treino de hoje.</p><button class="btn" data-go="aj">Configurar agora</button></div>';return}
+  const n=I.n;
+  if(n<1){$("hd").textContent="";el.innerHTML='<div class="card"><h2 style="margin-top:0">O desafio começa em '+I.a.toLocaleDateString("pt-BR")+'</h2><p>Faltam '+(1-n)+' dia(s).</p></div>';return}
+  if(n>90){$("hd").textContent="Concluído";el.innerHTML='<div class="card"><h2 style="margin-top:0">Desafio concluído</h2><p>Você chegou ao fim dos 90 dias. Veja sua evolução na aba Progresso.</p></div>';return}
+  $("hd").textContent="Dia "+n+" de 90";
+  const ph=n<=28?0:n<=56?1:n<=84?2:3,p=P[s.n][ph],pos=WD[s.n].indexOf(I.wd),dn=st.done.includes(n);
+  let h='<h2>'+PH[ph][0]+'</h2><div class="card"><strong>'+p[0]+'</strong> · descanso '+p[1]+' · '+p[2]+'<p class="sm" style="margin:6px 0 0">RIR é quantas repetições ainda sobrariam ao final da série.</p></div>';
+  if(ph===3)h+='<p class="box">Semana final: treino leve e testes (máximo de agachamentos e flexões, tempo de prancha, medidas e fotos). Registre as medidas na aba Progresso.</p>';
+  h+='<h2>Como você está hoje?</h2><div class="seg">'+["b","n","r"].map(k=>'<button data-d="'+k+'" aria-pressed="'+(s.d===k)+'">'+DIA[k][0]+'</button>').join("")+'</div><p>'+diaTxt()+'</p>';
+  if(pos<0){
+    h+='<div class="card"><h2 style="margin-top:0">Descanso ativo</h2><p>Hoje não tem treino. Faça caminhada leve e mobilidade.</p><p class="sm">Cardio da semana: '+C[s.n]+'</p><button class="btn full" data-fin>'+(dn?"Dia concluído ✓ (toque para desfazer)":"Marcar dia como concluído")+'</button></div>';
+  }else{
+    const w=buildDay(pos),used=[];
+    h+='<h2>'+w.name+'</h2><div class="card"><div class="sm">Descanso entre as séries:</div><div class="seg" style="margin-top:6px">'+[30,45,60,90,120].map(v=>'<button data-r="'+v+'" aria-pressed="false">'+v+' s</button>').join("")+'</div></div><div class="card">';
+    w.it.forEach((e,i)=>{
+      const t=w.tg[i],sh=t&&(ph===2||(ph===1&&t!=="FST-7"))?t:null,fa=s.n==="ava"&&s.d==="b"&&i<3&&t!=="FST-7"&&(ph===1||ph===2),sv=st.loads[I.today+"|"+e.n]||{},lt=lastOf(e.n,I.today);
+      if(sh&&!used.includes(sh))used.push(sh);
+      h+='<div class="ex"><strong>'+e.n+'</strong>'+(sh?' <span class="int">'+sh+'</span>':'')
+        +(sh==="FST-7"?'<br><small class="alo">'+fstNote(e)+'</small>':'')
+        +(fa?'<br><small class="alo">Dia bom: última série até a falha (RIR 0).</small>':'')
+        +(lt?'<br><small class="alo">Última vez: '+(lt.v.c||"-")+' kg × '+(lt.v.r||"-")+' reps</small>':'')
+        +'<div class="ld"><input inputmode="decimal" placeholder="Carga (kg)" aria-label="Carga em kg, '+e.n+'" data-n="'+e.n+'" data-f="c" value="'+(sv.c||"")+'"><input inputmode="numeric" placeholder="Reps" aria-label="Repetições, '+e.n+'" data-n="'+e.n+'" data-f="r" value="'+(sv.r||"")+'"></div></div>';
+    });
+    h+='</div>';
+    if(used.length)h+='<div class="leg">'+used.map(u=>'<dl><dt>'+u+'</dt><dd>'+D[u]+'</dd></dl>').join("")+'</div>';
+    h+='<button class="btn full" data-fin>'+(dn?"Treino concluído ✓ (toque para desfazer)":"Concluir treino")+'</button>';
+  }
+  el.innerHTML=h;
+}
+function renderProg(){
+  const el=$("t-prog"),I=info();setS();
+  let h='<h2>Seus 90 dias</h2><strong>'+st.done.length+' de 90 dias concluídos</strong><div class="track">';
+  for(let i=1;i<=90;i++){const rest=I&&!WD[s.n].includes((I.sw+i-1)%7);h+='<button data-day="'+i+'" aria-pressed="'+st.done.includes(i)+'" class="'+(rest?"rest":"")+(I&&i===I.n?" now":"")+'">'+i+'</button>'}
+  h+='</div><p class="sm">Dias com borda tracejada são de descanso ativo. Toque em um dia para marcar ou desmarcar.</p><h2>Medidas</h2><div class="card fm">';
+  ["Peso (kg)","Cintura (cm)","Quadril (cm)","Braço (cm)","Coxa (cm)"].forEach((l,i)=>{h+='<input id="m'+i+'" inputmode="decimal" placeholder="'+l+'" aria-label="'+l+'">'});
+  h+='<button class="btn full" data-med>Salvar medidas de hoje</button></div>';
+  if(st.med.length){
+    h+='<div class="tw"><table class="mt"><tr><th>Data</th><th>Peso</th><th>Cint.</th><th>Quad.</th><th>Braço</th><th>Coxa</th><th></th></tr>';
+    st.med.map((m,i)=>({m:m,i:i})).reverse().forEach(o=>{const q=o.m.d.split("-");h+='<tr><td>'+q[2]+"/"+q[1]+'</td>'+o.m.v.map(x=>'<td>'+(x==null?"–":String(x).replace(".",","))+'</td>').join("")+'<td><button class="btn alt" style="padding:2px 10px" data-del="'+o.i+'" aria-label="Apagar">×</button></td></tr>'});
+    h+='</table></div>';
+    if(st.med.length>1){const a=st.med[0].v,b=st.med[st.med.length-1].v,df=(x,y,u)=>x!=null&&y!=null?(y-x>0?"+":"")+String(Math.round((y-x)*10)/10).replace(".",",")+" "+u:null,ps=df(a[0],b[0],"kg"),ci=df(a[1],b[1],"cm");if(ps||ci)h+='<p class="sm">Desde a primeira medida: '+[ps&&"peso "+ps,ci&&"cintura "+ci].filter(Boolean).join(", ")+'.</p>'}
+  }
+  el.innerHTML=h;
+}
+function renderAj(){
+  const el=$("t-aj"),p=st.p||{g:"f",n:"ini",l:"ac",start:ymd(new Date())};
+  const sel=(id,v,o)=>'<select id="'+id+'">'+o.map(x=>'<option value="'+x[0]+'"'+(x[0]===v?" selected":"")+'>'+x[1]+'</option>').join("")+'</select>';
+  let h='<h2>Seu perfil</h2><div class="card fm"><label for="a_g">Público</label>'+sel("a_g",p.g,[["f","Feminino"],["m","Masculino"]])+'<label for="a_n">Nível</label>'+sel("a_n",p.n,[["ini","Iniciante"],["int","Intermediário"],["ava","Avançado"]])+'<label for="a_l">Local de treino</label>'+sel("a_l",p.l,[["ac","Academia"],["ca","Em casa"]])+'<label for="a_s">Início do desafio</label><input type="date" id="a_s" value="'+p.start+'"><button class="btn full" data-save>Salvar perfil</button><p id="msg" class="sm" role="status"></p></div>';
+  h+='<h2>Instalar no celular</h2><div class="card"><button class="btn full" id="inst" data-inst'+(dp?"":" hidden")+'>Instalar app</button><p class="sm">Android: menu do navegador, "Instalar app" ou "Adicionar à tela inicial". iPhone: botão Compartilhar do Safari, "Adicionar à Tela de Início".</p></div>';
+  h+='<h2>Seus dados</h2><div class="card fm"><p class="sm" style="margin:0">Tudo fica salvo só neste aparelho. Se trocar de celular ou limpar o navegador, os dados somem, então guarde um backup.</p><button class="btn alt full" data-bk>Gerar e copiar backup</button><textarea id="bk" rows="3" placeholder="Cole aqui um backup para restaurar"></textarea><button class="btn alt full" data-rs>Restaurar backup</button><button class="btn alt full" data-wipe>Apagar todos os dados</button></div>';
+  h+='<p class="sm"><a href="../desafio.html" style="color:var(--brand)">Veja os treinos completos e o significado das siglas (RIR, FST-7)</a></p><p class="box">Este é um treino de referência geral. Se você tem lesão, doença ou dor, procure avaliação médica antes de começar. Menores de 18 anos devem ter autorização dos responsáveis e acompanhamento.</p>';
+  el.innerHTML=h;
+}
+function go(t){["hoje","prog","aj"].forEach(x=>{$("t-"+x).hidden=x!==t});document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({hoje:renderHoje,prog:renderProg,aj:renderAj})[t]();window.scrollTo(0,0)}
+function saveMed(){
+  const v=[0,1,2,3,4].map(i=>{const x=parseFloat(($("m"+i).value||"").replace(",","."));return isNaN(x)?null:x});
+  if(v.every(x=>x==null))return;
+  st.med.push({d:ymd(new Date()),v:v});save();renderProg();
+}
+function saveProf(){
+  st.p={g:$("a_g").value,n:$("a_n").value,l:$("a_l").value,start:$("a_s").value||ymd(new Date())};save();setS();go("hoje");
+}
+function backup(){const j=JSON.stringify(st);$("bk").value=j;try{navigator.clipboard.writeText(j)}catch(e){}$("msg").textContent="Backup gerado. Guarde esse texto em um lugar seguro."}
+function restore(){
+  try{const o=JSON.parse($("bk").value);if(!o||typeof o!=="object"||!Array.isArray(o.done))throw 0;st=Object.assign({p:null,done:[],loads:{},med:[]},o);save();setS();$("msg").textContent="Backup restaurado.";go("hoje")}catch(e){$("msg").textContent="Esse texto não parece um backup válido."}
+}
+function wipe(b){
+  if(b.dataset.armed){try{localStorage.removeItem(K)}catch(e){}st={p:null,done:[],loads:{},med:[]};go("aj")}
+  else{b.dataset.armed="1";b.textContent="Toque de novo para apagar tudo"}
+}
+let dp=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;const b=$("inst");if(b)b.hidden=false});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.id==="tstop")return stopT();
+  if(d.t)return go(d.t);
+  if(d.go)return go(d.go);
+  if(d.d){s.d=d.d;return renderHoje()}
+  if(d.r)return startT(+d.r);
+  if(d.fin!==undefined){toggleDay(info().n);return renderHoje()}
+  if(d.day){toggleDay(+d.day);return renderProg()}
+  if(d.med!==undefined)return saveMed();
+  if(d.del){st.med.splice(+d.del,1);save();return renderProg()}
+  if(d.save!==undefined)return saveProf();
+  if(d.bk!==undefined)return backup();
+  if(d.rs!==undefined)return restore();
+  if(d.wipe!==undefined)return wipe(b);
+  if(d.inst!==undefined&&dp)dp.prompt();
+});
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.f)return;
+  const I=info(),k=I.today+"|"+t.dataset.n;st.loads[k]=st.loads[k]||{};st.loads[k][t.dataset.f]=t.value.replace(/[^0-9.,]/g,"");save();
+});
+setS();go(st.p?"hoje":"aj");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
